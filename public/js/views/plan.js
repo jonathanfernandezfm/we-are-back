@@ -5,7 +5,7 @@ import { today, weekdayKey, WEEK, WEEK_LABEL, toMinutes, fmtMinutes, fmtDuration
 import { pushSupported, hasPush, enablePush, disablePush, testPush, isIos, isStandalone } from '../reminders.js';
 
 const ui = { day: null };
-const KINDS = { gym: 'Gym', meal: 'Meal', body: 'Body', sleep: 'Sleep', routine: 'Routine' };
+const KINDS = { gym: 'Gym', meal: 'Meal', work: 'Work', move: 'Movement', body: 'Body', sleep: 'Sleep', routine: 'Routine' };
 const selDay = () => ui.day || weekdayKey(today());
 
 function itemsFor(data, wd) {

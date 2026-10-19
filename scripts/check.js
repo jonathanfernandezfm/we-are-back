@@ -33,6 +33,7 @@ globalThis.location = { hash: '', origin: 'http://localhost', href: '' };
   const data = seed();
   const start = lib.addDays(lib.today(), -20);
   data.createdAt = lib.parseIso(start).toISOString();
+  data.profile.startDate = start;
   for (let i = 0; i <= 20; i++) {
     const d = lib.addDays(start, i);
     const ws = lib.weekStart(d);
@@ -87,6 +88,28 @@ globalThis.location = { hash: '', origin: 'http://localhost', href: '' };
   for (const dish of data.dishes) {
     for (const i of dish.ingredients) assert(lib.productById(data, i.productId), `${dish.name}: product ${i.productId} exists`);
   }
+
+  // v1 → v2 migration: old installs get the new schedule, rahka instead of skyr, linked products.
+  const old = seed();
+  old.version = 1;
+  delete old.profile.startDate;
+  old.products.push({ id: 'skyr', name: 'Skyr', search: 'skyr', packQty: 400, unit: 'g', price: 1.99 });
+  old.dishes.push({ id: 'skyr-almonds', name: 'Skyr + almonds', slot: 'snack', kcal: 260, protein: 31, carbs: 12, fat: 10, ingredients: [{ productId: 'skyr', qty: 250 }] });
+  old.plan['2026-10-19'] = { mon: { snack: 'skyr-almonds' } };
+  old.schedule = [{ id: 'training', label: 'Training', time: '18:00', durationMin: 75, days: ['mon'] }];
+  store.migrate(old);
+  assert(old.version === 2, 'migrated to v2');
+  assert(!old.products.some((p) => p.id === 'skyr') && !old.dishes.some((d) => d.id === 'skyr-almonds'), 'skyr removed');
+  assert(old.plan['2026-10-19'].mon.snack === 'rahka-snack', 'plan skyr → rahka');
+  assert(old.schedule.find((i) => i.id === 'training').time === '07:00', 'morning training');
+  assert(old.profile.startDate === '2026-10-20', 'start date set');
+  const linked = old.products.filter((p) => p.url).length;
+  console.log(`migration ok · ${linked}/${old.products.length} products with exact S-kaupat links`);
+  const gym = old.schedule.filter((i) => i.kind === 'gym' && i.days.includes('tue'));
+  const span = Math.max(...gym.map((i) => lib.toMinutes(i.time) + i.durationMin)) - Math.min(...gym.map((i) => lib.toMinutes(i.time)));
+  assert(span <= 120, `gym block ${span} min ≤ 120`);
+  console.log(`gym block: ${span} min door to door`);
+  for (const dish of old.dishes) for (const i of dish.ingredients) assert(lib.productById(old, i.productId), `${dish.name}: ${i.productId} exists`);
 
   // Render every view through the store with the simulated data.
   store.migrate(data);

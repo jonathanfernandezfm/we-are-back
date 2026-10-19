@@ -1,7 +1,7 @@
 import { mutate } from '../store.js';
 import { html, icon, num, ring, bar, toast } from '../ui.js';
 import {
-  today, addDays, fmtDay, daysBetween, iso, nowMinutes, toMinutes, fmtDuration, weekdayKey,
+  today, addDays, fmtDay, daysBetween, startDate, nowMinutes, toMinutes, fmtDuration, weekdayKey,
   dayChecklist, dayScore, streak, bestStreak, WIN_THRESHOLD, routineDayFor, workoutProgress,
   estimateDayMinutes, dayTotals, slotEntry, SLOTS, SLOT_LABEL, latestWeight, trendWeight, weightSeries,
 } from '../lib.js';
@@ -15,13 +15,13 @@ function nextUp(data, date) {
     .filter((i) => i.enabled !== false && i.days?.includes(wd))
     .map((i) => ({ ...i, start: toMinutes(i.time) }))
     .sort((a, b) => a.start - b.start);
-  const live = items.find((i) => i.start <= now && now < i.start + (Number(i.durationMin) || 0) && i.durationMin < 240);
+  const live = [...items].reverse().find((i) => i.start <= now && now < i.start + (Number(i.durationMin) || 0) && i.kind !== 'sleep');
   const next = items.find((i) => i.start > now);
   return { live, next };
 }
 
 function chain(data, date) {
-  const start = data.createdAt ? iso(new Date(data.createdAt)) : date;
+  const start = startDate(data);
   const cells = [];
   for (let i = 20; i >= 0; i--) {
     const d = addDays(date, -i);
@@ -35,7 +35,7 @@ function chain(data, date) {
 export default {
   render(data) {
     const date = today();
-    const start = data.createdAt ? iso(new Date(data.createdAt)) : date;
+    const start = startDate(data);
     const dayN = daysBetween(start, date) + 1;
     const items = dayChecklist(data, date);
     const doneCount = items.filter((i) => i.done).length;
@@ -62,7 +62,7 @@ export default {
       <header class="hero">
         <div class="hero-top">
           <div>
-            <p class="eyebrow">Day ${dayN} · ${fmtDay(date, { weekday: 'long' })}</p>
+            <p class="eyebrow">${dayN > 0 ? `Day ${dayN}` : `Starts ${fmtDay(start, { weekday: 'short', day: 'numeric', month: 'short' })}`} · ${fmtDay(date, { weekday: 'long' })}</p>
             <h1 class="display">${fmtDay(date, { day: 'numeric', month: 'short' })}</h1>
           </div>
           <a class="icon-btn" href="#/settings" aria-label="Settings">${icon('gear')}</a>
@@ -75,6 +75,7 @@ export default {
           </div>
         </div>
         <div class="chain" aria-label="Last 21 days">${chain(data, date)}</div>
+        ${dayN <= 0 ? html`<div class="hazard"><b>Day 1 is ${daysBetween(date, start) === 1 ? 'tomorrow' : fmtDay(start)}.</b> Pack the bag tonight, set out the shoes, sleep by 22:45.</div>` : ''}
         ${missedYesterday ? html`<div class="hazard"><b>Never miss twice.</b> Yesterday slipped. Today is the day that decides the habit.</div>` : ''}
       </header>
 

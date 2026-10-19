@@ -2,7 +2,7 @@ import { mutate } from '../store.js';
 import { refresh } from '../bus.js';
 import { html, raw, icon, num, lineChart, esc } from '../ui.js';
 import {
-  today, addDays, weekStart, weekDates, weekdayKey, fmtDay, parseIso, daysBetween, iso,
+  today, startDate, addDays, weekStart, weekDates, weekdayKey, fmtDay, parseIso, daysBetween, iso,
   weightSeries, trendWeight, bmi, dayScore, WIN_THRESHOLD, exerciseHistory, sessionStats, dayTotals,
   weekSummary, weeklyAdvice, WEEK_LABEL,
 } from '../lib.js';
@@ -10,7 +10,7 @@ import {
 const ui = { week: null, exId: null };
 
 function heatmap(data) {
-  const start = data.createdAt ? iso(new Date(data.createdAt)) : today();
+  const start = startDate(data);
   const end = weekStart(today());
   const weeks = [];
   for (let i = 11; i >= 0; i--) weeks.push(addDays(end, -7 * i));
@@ -161,7 +161,7 @@ function moodCard(data) {
 
 export default {
   render(data) {
-    const start = data.createdAt ? iso(new Date(data.createdAt)) : today();
+    const start = startDate(data);
     return html`
       <header class="page-head">
         <p class="eyebrow">Day ${daysBetween(start, today()) + 1} of the comeback</p>

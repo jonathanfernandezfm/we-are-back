@@ -44,3 +44,10 @@ See bottom of file after implementation.
 
 ### Next step
 Deploy with HTTPS + persistent volume; enable push from the installed home-screen app; correct product prices after the first shop.
+
+## Change 2026-10-19 (b): morning training + food update
+- [x] Schedule: wake 06:30, gym 06:45–08:45, shower at home, work blocks with 2× 45 min treadmill-desk walks, bed 22:45. Steps target 10,000.
+- [x] Program start date (2026-10-20) so pre-start days never count as missed.
+- [x] Protein rahka replaces skyr; 55/58 products linked to exact S-kaupat pages (thigh fillet, lemon, frozen peas fall back to search).
+- [x] New recipes: Italian tomato soup + turkey polpette, bolognese, chicken curry, lohikeitto, rahka bowl, egg muffins, boiled eggs snack.
+- [x] Data migration v1→v2 for existing installs. Evidence: `npm run check` PASSED incl. migration assertions; headless screenshots of Plan/Today.

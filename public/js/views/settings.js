@@ -69,6 +69,7 @@ export default {
           <label class="field"><span>Age</span><input name="age" type="number" inputmode="numeric" value="${p.age}"></label>
           <label class="field"><span>Sex (for BMR)</span><select name="sex">${[['male', 'Male'], ['female', 'Female']].map(([v, l]) => html`<option value="${v}" ${p.sex === v ? 'selected' : ''}>${l}</option>`)}</select></label>
         </div>
+        <label class="field"><span>Program start (day 1)</span><input name="startDate" type="date" value="${p.startDate || ''}"></label>
         <label class="field"><span>Activity</span><select name="activity">${ACTIVITY.map(([v, l]) => html`<option value="${v}" ${Number(p.activity) === v ? 'selected' : ''}>${l}</option>`)}</select></label>
         <button class="btn ghost block" type="submit">Save profile</button>
       </form>
@@ -150,7 +151,7 @@ export default {
       mutate('profile', (d) => {
         Object.assign(d.profile, {
           heightCm: Number(f.heightCm) || d.profile.heightCm, startWeightKg: Number(f.startWeightKg) || d.profile.startWeightKg,
-          goalWeightKg: Number(f.goalWeightKg) || d.profile.goalWeightKg, age: Number(f.age) || d.profile.age, sex: f.sex, activity: Number(f.activity),
+          goalWeightKg: Number(f.goalWeightKg) || d.profile.goalWeightKg, age: Number(f.age) || d.profile.age, sex: f.sex, activity: Number(f.activity), startDate: f.startDate || d.profile.startDate,
         });
       });
       toast('Profile saved.');

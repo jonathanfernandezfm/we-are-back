@@ -16,6 +16,8 @@ export function parseIso(s) {
   return new Date(y, m - 1, d, 12);
 }
 export const today = () => iso(new Date());
+// Day 1 of the program. Days before it never count as missed.
+export const startDate = (data) => data.profile?.startDate || (data.createdAt ? iso(new Date(data.createdAt)) : today());
 export function addDays(s, n) {
   const d = parseIso(s);
   d.setDate(d.getDate() + n);
@@ -356,7 +358,7 @@ export function dayScore(data, date) {
 export const WIN_THRESHOLD = 0.75;
 
 export function streak(data) {
-  const start = data.createdAt ? iso(new Date(data.createdAt)) : today();
+  const start = startDate(data);
   let d = today();
   // Today still counts as "in progress": the streak only breaks once a full day is lost.
   if (dayScore(data, d) < WIN_THRESHOLD) d = addDays(d, -1);
@@ -366,7 +368,7 @@ export function streak(data) {
 }
 
 export function bestStreak(data) {
-  const start = data.createdAt ? iso(new Date(data.createdAt)) : today();
+  const start = startDate(data);
   let best = 0, cur = 0;
   for (let d = start; d <= today(); d = addDays(d, 1)) {
     if (dayScore(data, d) >= WIN_THRESHOLD) { cur++; best = Math.max(best, cur); } else cur = 0;

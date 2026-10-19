@@ -1,6 +1,6 @@
 // Client state: localStorage cache + debounced sync to the server.
 // Offline-first: the gym basement has no signal, logging must never block.
-import { seed } from './defaults.js';
+import { seed, DATA_VERSION, PROGRAM_START, SCHEDULE, PRODUCTS, DISHES } from './defaults.js';
 
 const CACHE_KEY = 'wab.cache.v1';
 const listeners = new Set();
@@ -73,11 +73,49 @@ function mergeOnto(serverData) {
   return merged;
 }
 
+function upsertById(list, defaults) {
+  for (const x of defaults) {
+    const i = list.findIndex((y) => y.id === x.id);
+    if (i >= 0) list[i] = structuredClone(x); else list.push(structuredClone(x));
+  }
+}
+
+// One-way upgrades for data created by older versions. Each runs once, in order.
+const MIGRATIONS = {
+  // 2026-10-20: morning training schedule, protein rahka instead of skyr, linked S-kaupat products, new recipes.
+  2(d) {
+    d.schedule = structuredClone(SCHEDULE);
+    upsertById(d.products, PRODUCTS);
+    d.products = d.products.filter((p) => p.id !== 'skyr');
+    upsertById(d.dishes, DISHES);
+    d.dishes = d.dishes.filter((x) => x.id !== 'skyr-almonds');
+    for (const week of Object.values(d.plan || {})) {
+      for (const day of Object.values(week || {})) {
+        for (const slot of Object.keys(day || {})) if (day[slot] === 'skyr-almonds') day[slot] = 'rahka-snack';
+      }
+    }
+    Object.assign(d.settings, { steps: Math.max(Number(d.settings.steps) || 0, 10000), trainNudgeTime: '10:00', foodNudgeTime: '21:30' });
+    d.profile.startDate ||= PROGRAM_START;
+  },
+};
+const MIGRATED_PATHS = ['version', 'schedule', 'products', 'dishes', 'plan', 'settings', 'profile'];
+
 export function migrate(d) {
   const base = seed();
   for (const key of Object.keys(base)) if (d[key] === undefined) d[key] = base[key];
   for (const key of Object.keys(base.settings)) if (d.settings[key] === undefined) d.settings[key] = base.settings[key];
   if (!d.routine.sessionBudgetMin) d.routine.sessionBudgetMin = 75;
+  let v = Number(d.version) || 1;
+  while (v < DATA_VERSION) MIGRATIONS[++v]?.(d);
+  d.version = v;
+  return d;
+}
+
+// Migrate and, if anything was upgraded, queue the upgraded subtrees for saving.
+function migrateAndTrack(d) {
+  const before = Number(d.version) || 1;
+  migrate(d);
+  if (d.version !== before) for (const p of MIGRATED_PATHS) dirty.add(p);
   return d;
 }
 
@@ -106,7 +144,7 @@ export async function init() {
     if (!data) data = seed();
     setStatus('offline');
   }
-  migrate(data);
+  migrateAndTrack(data);
   persistLocal();
   if (dirty.size) scheduleSave(50);
 
@@ -124,7 +162,7 @@ export async function pull() {
   try {
     const remote = await api('GET', '/api/state');
     if (remote.data && remote.rev !== rev) {
-      data = migrate(dirty.size ? mergeOnto(remote.data) : remote.data);
+      data = migrateAndTrack(dirty.size ? mergeOnto(remote.data) : remote.data);
       rev = remote.rev;
       persistLocal();
       listeners.forEach((fn) => fn());
