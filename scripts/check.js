@@ -1,0 +1,105 @@
+// Smoke test: syntax-check all JS, then render every view against simulated data in Node.
+'use strict';
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+
+const root = path.join(__dirname, '..');
+const files = [];
+(function walk(dir) {
+  for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, f.name);
+    if (f.isDirectory()) walk(p);
+    else if (p.endsWith('.js')) files.push(p);
+  }
+})(path.join(root, 'public'));
+files.push(path.join(root, 'server.js'));
+for (const f of files) execFileSync(process.execPath, ['--check', f]);
+console.log(`syntax ok: ${files.length} files`);
+
+// Minimal browser globals so module-level code and render() run in Node.
+globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
+globalThis.window = globalThis;
+globalThis.location = { hash: '', origin: 'http://localhost', href: '' };
+
+(async () => {
+  const js = (p) => import(pathToFileURL(path.join(root, 'public', 'js', p)).href);
+  const { seed } = await js('defaults.js');
+  const lib = await js('lib.js');
+  const store = await js('store.js');
+
+  // Simulate 3 weeks of mostly-compliant use.
+  const data = seed();
+  const start = lib.addDays(lib.today(), -20);
+  data.createdAt = lib.parseIso(start).toISOString();
+  for (let i = 0; i <= 20; i++) {
+    const d = lib.addDays(start, i);
+    const ws = lib.weekStart(d);
+    data.plan[ws] ||= lib.generateWeekPlan(data, ws);
+    data.body[d] = { weight: 130 - i * 0.12 + (i % 3) * 0.3 };
+    data.habits[d] = { water: 3.5, steps: 9000, sleep: 7.5, clean: i % 4 !== 0 };
+    data.food[d] = { slots: {}, extras: [] };
+    for (const slot of lib.SLOTS) {
+      const e = lib.slotEntry(data, d, slot);
+      if (e.dish && i % 6 !== 5) data.food[d].slots[slot] = { dishId: e.dishId, eaten: true, portion: 1, snapshot: lib.pickMacros(e.dish) };
+    }
+    const day = lib.routineDayFor(data, d);
+    if (day && i % 7 !== 3) {
+      const w = { dayId: day.id, entries: {}, startedAt: new Date().toISOString(), finishedAt: new Date(Date.now() + 70 * 60e3).toISOString() };
+      for (const ex of day.exercises) {
+        const sug = lib.suggestion(data, ex, d);
+        const { high } = lib.parseRepRange(ex.reps);
+        w.entries[ex.id] = ex.kind === 'cardio'
+          ? { name: ex.name, min: ex.durationMin, done: true }
+          : { name: ex.name, sets: Array.from({ length: ex.sets }, () => ({ w: sug.weight, r: high, done: true })) };
+      }
+      data.workouts[d] = w;
+    }
+  }
+
+  const assert = (cond, msg) => { if (!cond) { console.error('FAIL:', msg); process.exitCode = 1; } };
+
+  // Progressive overload must have moved the leg press up.
+  const legPress = data.routine.days[1].exercises.find((e) => e.id === 'leg-press');
+  const hist = lib.exerciseHistory(data, legPress);
+  assert(hist.length >= 2, 'leg press history recorded');
+  assert(lib.sessionStats(hist.at(-1).done).top > legPress.startWeight, 'leg press weight progressed');
+
+  const prep = lib.prepList(data, lib.weekStart(lib.today()));
+  const shop = lib.shoppingList(data, prep);
+  assert(prep.length >= 3 && prep.length <= 5, `prep list has ${prep.length} dishes`);
+  assert(shop.every((x) => x.packs >= 1 && x.cost > 0), 'shopping list packs/costs');
+  const total = shop.filter((x) => !x.product.pantry).reduce((s, x) => s + x.cost, 0);
+  console.log(`week prep: ${prep.map((p) => `${p.portions}× ${p.dish.name}`).join(', ')}`);
+  console.log(`shopping: ${shop.length} products, est ${total.toFixed(2)} € weekly (excl. pantry)`);
+  console.log(`sample link: ${lib.productLink(data, shop[0].product)}`);
+  console.log(`streak ${lib.streak(data)}, best ${lib.bestStreak(data)}, today score ${Math.round(lib.dayScore(data, lib.today()) * 100)}%`);
+  const sum = lib.weekSummary(data, lib.weekStart(lib.addDays(lib.today(), -7)));
+  console.log('advice:', lib.weeklyAdvice(data, sum).map((a) => a.text).join(' | '));
+  console.log('targets:', JSON.stringify(lib.recommendTargets(data.profile, lib.latestWeight(data))));
+  for (const day of data.routine.days) {
+    const est = lib.estimateDayMinutes(day);
+    assert(est <= data.routine.sessionBudgetMin + 5, `${day.name} est ${est} min within budget`);
+    console.log(`${day.name}: ~${est} min`);
+  }
+  for (const ex of data.routine.days[0].exercises) assert(data.products, 'products exist');
+  for (const dish of data.dishes) {
+    for (const i of dish.ingredients) assert(lib.productById(data, i.productId), `${dish.name}: product ${i.productId} exists`);
+  }
+
+  // Render every view through the store with the simulated data.
+  store.migrate(data);
+  Object.defineProperty(store.store, 'data', { get: () => data });
+  for (const name of ['today', 'train', 'fuel', 'progress', 'plan', 'settings']) {
+    const view = (await js(`views/${name}.js`)).default;
+    const out = view.render(data).__html;
+    assert(out.length > 500 && !out.includes('undefined') && !out.includes('NaN'), `${name} render clean`);
+    if (out.includes('undefined') || out.includes('NaN')) {
+      const i = out.search(/undefined|NaN/);
+      console.error(`  …${out.slice(Math.max(0, i - 160), i + 40)}…`);
+    }
+    console.log(`render ${name}: ${out.length} chars`);
+  }
+  console.log(process.exitCode ? 'CHECK FAILED' : 'ALL CHECKS PASSED');
+})().catch((e) => { console.error(e); process.exit(1); });

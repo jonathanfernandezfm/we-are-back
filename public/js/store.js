@@ -1,0 +1,192 @@
+// Client state: localStorage cache + debounced sync to the server.
+// Offline-first: the gym basement has no signal, logging must never block.
+import { seed } from './defaults.js';
+
+const CACHE_KEY = 'wab.cache.v1';
+const listeners = new Set();
+const statusListeners = new Set();
+
+let data = null;
+let rev = 0;
+let dirty = new Set(); // paths changed locally since the last successful save, e.g. "workouts.2026-10-19"
+let saveTimer = null;
+let saving = false;
+let status = 'idle'; // idle | saving | offline | error
+
+export const store = {
+  get data() { return data; },
+  get status() { return status; },
+  get pending() { return dirty.size; },
+};
+
+export function subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+export function onStatus(fn) { statusListeners.add(fn); return () => statusListeners.delete(fn); }
+
+function setStatus(s) {
+  status = s;
+  statusListeners.forEach((fn) => fn(s));
+}
+
+function persistLocal() {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ data, rev, dirty: [...dirty] }));
+  } catch { /* quota: server copy is still the source of truth */ }
+}
+
+async function api(method, url, body) {
+  const res = await fetch(url, {
+    method,
+    headers: body ? { 'Content-Type': 'application/json' } : {},
+    body: body ? JSON.stringify(body) : undefined,
+    credentials: 'same-origin',
+  });
+  if (res.status === 401) {
+    location.href = '/login';
+    throw Object.assign(new Error('unauthorized'), { status: 401 });
+  }
+  const payload = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(payload.error || res.statusText), { status: res.status, payload });
+  return payload;
+}
+export { api };
+
+function getPath(obj, p) {
+  return p.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
+}
+function setPath(obj, p, value) {
+  const keys = p.split('.');
+  let o = obj;
+  for (const k of keys.slice(0, -1)) {
+    if (typeof o[k] !== 'object' || o[k] === null) o[k] = {};
+    o = o[k];
+  }
+  const last = keys.at(-1);
+  if (value === undefined) delete o[last];
+  else o[last] = value;
+}
+
+// Server wins, except for paths this device changed and has not saved yet.
+function mergeOnto(serverData) {
+  if (dirty.has('*')) return structuredClone(data);
+  const merged = structuredClone(serverData);
+  for (const p of dirty) setPath(merged, p, structuredClone(getPath(data, p)));
+  return merged;
+}
+
+export function migrate(d) {
+  const base = seed();
+  for (const key of Object.keys(base)) if (d[key] === undefined) d[key] = base[key];
+  for (const key of Object.keys(base.settings)) if (d.settings[key] === undefined) d.settings[key] = base.settings[key];
+  if (!d.routine.sessionBudgetMin) d.routine.sessionBudgetMin = 75;
+  return d;
+}
+
+export async function init() {
+  try {
+    const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+    if (cached?.data) {
+      data = cached.data;
+      rev = cached.rev || 0;
+      dirty = new Set(cached.dirty || []);
+    }
+  } catch { /* corrupted cache */ }
+
+  try {
+    const remote = await api('GET', '/api/state');
+    if (remote.data) {
+      data = data && dirty.size ? mergeOnto(remote.data) : remote.data;
+      rev = remote.rev;
+    } else {
+      if (!data) data = seed();
+      rev = remote.rev;
+      dirty.add('*');
+    }
+  } catch (err) {
+    if (err.status === 401) return false;
+    if (!data) data = seed();
+    setStatus('offline');
+  }
+  migrate(data);
+  persistLocal();
+  if (dirty.size) scheduleSave(50);
+
+  window.addEventListener('online', () => scheduleSave(50));
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') pull();
+    else if (dirty.size) save();
+  });
+  return true;
+}
+
+// Fetch newer server data when the app comes back to the foreground.
+export async function pull() {
+  if (saving) return;
+  try {
+    const remote = await api('GET', '/api/state');
+    if (remote.data && remote.rev !== rev) {
+      data = migrate(dirty.size ? mergeOnto(remote.data) : remote.data);
+      rev = remote.rev;
+      persistLocal();
+      listeners.forEach((fn) => fn());
+      if (dirty.size) scheduleSave(50);
+    }
+  } catch { /* stay on cached data */ }
+}
+
+/**
+ * Mutate state. `paths` are the subtrees touched (used for conflict merge).
+ * Pass { silent: true } to skip re-rendering (e.g. while typing into inputs).
+ */
+export function mutate(paths, fn, { silent = false } = {}) {
+  fn(data);
+  for (const p of [].concat(paths)) dirty.add(p);
+  persistLocal();
+  if (!silent) listeners.forEach((l) => l());
+  scheduleSave();
+}
+
+export function replaceAll(next) {
+  data = migrate(next);
+  dirty.add('*');
+  persistLocal();
+  listeners.forEach((l) => l());
+  scheduleSave(50);
+}
+
+function scheduleSave(delay = 700) {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(save, delay);
+}
+
+export async function save() {
+  if (saving || !dirty.size) return;
+  saving = true;
+  setStatus('saving');
+  const snapshot = JSON.stringify(data);
+  let retryNow = false;
+  try {
+    const res = await api('PUT', '/api/state', { baseRev: rev, data: JSON.parse(snapshot) });
+    rev = res.rev;
+    // If nothing changed during the request everything is saved; otherwise keep paths for the next round.
+    if (JSON.stringify(data) === snapshot) dirty.clear();
+    else dirty.delete('*');
+    persistLocal();
+    setStatus('idle');
+  } catch (err) {
+    if (err.status === 409 && err.payload?.data) {
+      // Another device saved first: merge our unsaved paths onto its copy and retry.
+      data = migrate(mergeOnto(err.payload.data));
+      rev = err.payload.rev;
+      persistLocal();
+      listeners.forEach((l) => l());
+      retryNow = true;
+    } else {
+      setStatus(err.status ? 'error' : 'offline');
+      scheduleSave(10000);
+    }
+  } finally {
+    saving = false;
+  }
+  if (retryNow) return save();
+  if (dirty.size && status === 'idle') scheduleSave();
+}
