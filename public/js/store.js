@@ -97,6 +97,11 @@ const MIGRATIONS = {
     Object.assign(d.settings, { steps: Math.max(Number(d.settings.steps) || 0, 10000), trainNudgeTime: '10:00', foodNudgeTime: '21:30' });
     d.profile.startDate ||= PROGRAM_START;
   },
+  // 2026-10-19: catalog re-picked on price and quality at Prisma Kuopio; dead links replaced, dish names follow.
+  3(d) {
+    upsertById(d.products, PRODUCTS);
+    upsertById(d.dishes, DISHES);
+  },
 };
 const MIGRATED_PATHS = ['version', 'schedule', 'products', 'dishes', 'plan', 'settings', 'profile'];
 

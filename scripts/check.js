@@ -98,13 +98,23 @@ globalThis.location = { hash: '', origin: 'http://localhost', href: '' };
   old.plan['2026-10-19'] = { mon: { snack: 'skyr-almonds' } };
   old.schedule = [{ id: 'training', label: 'Training', time: '18:00', durationMin: 75, days: ['mon'] }];
   store.migrate(old);
-  assert(old.version === 2, 'migrated to v2');
+  assert(old.version === 3, 'migrated to v3');
   assert(!old.products.some((p) => p.id === 'skyr') && !old.dishes.some((d) => d.id === 'skyr-almonds'), 'skyr removed');
   assert(old.plan['2026-10-19'].mon.snack === 'rahka-snack', 'plan skyr → rahka');
   assert(old.schedule.find((i) => i.id === 'training').time === '07:00', 'morning training');
   assert(old.profile.startDate === '2026-10-20', 'start date set');
   const linked = old.products.filter((p) => p.url).length;
   console.log(`migration ok · ${linked}/${old.products.length} products with exact S-kaupat links`);
+
+  // v2 → v3 migration: re-picked catalog replaces stale links, custom products survive.
+  const v2 = seed();
+  v2.version = 2;
+  v2.products.find((p) => p.id === 'eggs').url = 'https://www.s-kaupat.fi/tuote/kananmunat-s-10-kpl/6417183043535';
+  v2.products.push({ id: 'custom', name: 'My own product', search: 'x', packQty: 1, unit: 'pcs', price: 1 });
+  store.migrate(v2);
+  assert(v2.version === 3, 'migrated v2 → v3');
+  assert(v2.products.find((p) => p.id === 'eggs').url.endsWith('/6414893094918'), 'stale egg link replaced');
+  assert(v2.products.some((p) => p.id === 'custom'), 'custom product kept');
   const gym = old.schedule.filter((i) => i.kind === 'gym' && i.days.includes('tue'));
   const span = Math.max(...gym.map((i) => lib.toMinutes(i.time) + i.durationMin)) - Math.min(...gym.map((i) => lib.toMinutes(i.time)));
   assert(span <= 120, `gym block ${span} min ≤ 120`);
