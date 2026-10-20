@@ -80,10 +80,10 @@ function dayTab(data) {
       <form class="form extra-form" data-submit="extra-add">
         <input name="name" placeholder="What? (coffee w/ milk, beer…)" required>
         <div class="grid-4">
-          <input name="kcal" type="number" inputmode="numeric" placeholder="kcal" required>
-          <input name="protein" type="number" inputmode="numeric" placeholder="P">
-          <input name="carbs" type="number" inputmode="numeric" placeholder="C">
-          <input name="fat" type="number" inputmode="numeric" placeholder="F">
+          <input name="kcal" type="text" inputmode="numeric" placeholder="kcal" required>
+          <input name="protein" type="text" inputmode="numeric" placeholder="P">
+          <input name="carbs" type="text" inputmode="numeric" placeholder="C">
+          <input name="fat" type="text" inputmode="numeric" placeholder="F">
         </div>
         <button class="btn ghost block" type="submit">${icon('plus')} Add extra</button>
       </form>
@@ -270,7 +270,7 @@ function ingredientRow(data, i = {}) {
         <option value="">— product —</option>
         ${[...data.products].sort((a, b) => a.name.localeCompare(b.name)).map((p) => html`<option value="${p.id}" ${p.id === i.productId ? 'selected' : ''}>${p.name} (${p.unit})</option>`)}
       </select>
-      <input name="ing_qty" type="number" inputmode="decimal" step="any" value="${i.qty ?? ''}" placeholder="qty">
+      <input name="ing_qty" type="text" inputmode="decimal" step="any" value="${i.qty ?? ''}" placeholder="qty">
       <button type="button" class="icon-btn sm" data-act="ing-remove" aria-label="Remove">${icon('close')}</button>
     </div>`;
 }
@@ -285,15 +285,15 @@ function dishForm(data, dish) {
         <select name="slot">${Object.entries(POOL_LABEL).map(([v, l]) => html`<option value="${v}" ${d.slot === v ? 'selected' : ''}>${l}</option>`)}</select></label>
       <p class="eyebrow mt-s">Per portion</p>
       <div class="grid-4">
-        <label class="field"><span>kcal</span><input name="kcal" type="number" inputmode="numeric" value="${d.kcal}" required></label>
-        <label class="field"><span>P g</span><input name="protein" type="number" inputmode="numeric" value="${d.protein}"></label>
-        <label class="field"><span>C g</span><input name="carbs" type="number" inputmode="numeric" value="${d.carbs}"></label>
-        <label class="field"><span>F g</span><input name="fat" type="number" inputmode="numeric" value="${d.fat}"></label>
+        <label class="field"><span>kcal</span><input name="kcal" type="text" inputmode="numeric" value="${d.kcal}" required></label>
+        <label class="field"><span>P g</span><input name="protein" type="text" inputmode="numeric" value="${d.protein}"></label>
+        <label class="field"><span>C g</span><input name="carbs" type="text" inputmode="numeric" value="${d.carbs}"></label>
+        <label class="field"><span>F g</span><input name="fat" type="text" inputmode="numeric" value="${d.fat}"></label>
       </div>
       <p class="eyebrow mt-s">Products per portion</p>
       <div class="ings" id="ings">${(d.ingredients || []).map((i) => ingredientRow(data, i))}</div>
       <button type="button" class="chip" data-act="ing-add">${icon('plus')} Product</button>
-      <label class="field mt-s"><span>Batch size (portions per cook)</span><input name="prepPortions" type="number" inputmode="numeric" value="${d.prepPortions}"></label>
+      <label class="field mt-s"><span>Batch size (portions per cook)</span><input name="prepPortions" type="text" inputmode="numeric" value="${d.prepPortions}"></label>
       <label class="field"><span>Method / prep notes</span><textarea name="method" rows="3">${d.method}</textarea></label>
       <div class="row gap mt">
         ${dish ? html`<button type="button" class="btn danger" data-act="dish-delete" data-id="${dish.id}">${icon('trash')}</button>` : ''}
@@ -311,9 +311,9 @@ function productForm(data, p) {
       <label class="field"><span>S-kaupat search term (Finnish)</span><input name="search" value="${x.search}" placeholder="broilerin rintafilee"></label>
       <label class="field"><span>Exact product URL (optional)</span><input name="url" type="url" value="${x.url}" placeholder="https://www.s-kaupat.fi/tuote/…"></label>
       <div class="grid-3">
-        <label class="field"><span>Pack size</span><input name="packQty" type="number" inputmode="decimal" step="any" value="${x.packQty}" required></label>
+        <label class="field"><span>Pack size</span><input name="packQty" type="text" inputmode="decimal" step="any" value="${x.packQty}" required></label>
         <label class="field"><span>Unit</span><select name="unit">${['g', 'ml', 'pcs', 'slices'].map((u) => html`<option ${x.unit === u ? 'selected' : ''}>${u}</option>`)}</select></label>
-        <label class="field"><span>Price €</span><input name="price" type="number" inputmode="decimal" step="0.01" value="${x.price}"></label>
+        <label class="field"><span>Price €</span><input name="price" type="text" inputmode="decimal" step="0.01" value="${x.price}"></label>
       </div>
       <label class="check-inline"><input type="checkbox" name="pantry" ${x.pantry ? 'checked' : ''}> Pantry staple (lasts weeks)</label>
       ${p ? html`<a class="btn ghost block" href="${productLink(data, p)}" target="_blank" rel="noopener">Check price on S-kaupat ${icon('chev')}</a>` : ''}

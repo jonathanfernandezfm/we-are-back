@@ -61,12 +61,12 @@ export default {
       <form class="card form" data-submit="save-profile">
         <p class="eyebrow">You</p>
         <div class="grid-3">
-          <label class="field"><span>Height cm</span><input name="heightCm" type="number" inputmode="numeric" value="${p.heightCm}"></label>
-          <label class="field"><span>Start kg</span><input name="startWeightKg" type="number" inputmode="decimal" step="0.1" value="${p.startWeightKg}"></label>
-          <label class="field"><span>Goal kg</span><input name="goalWeightKg" type="number" inputmode="decimal" step="0.1" value="${p.goalWeightKg}"></label>
+          <label class="field"><span>Height cm</span><input name="heightCm" type="text" inputmode="numeric" value="${p.heightCm}"></label>
+          <label class="field"><span>Start kg</span><input name="startWeightKg" type="text" inputmode="decimal" step="0.1" value="${p.startWeightKg}"></label>
+          <label class="field"><span>Goal kg</span><input name="goalWeightKg" type="text" inputmode="decimal" step="0.1" value="${p.goalWeightKg}"></label>
         </div>
         <div class="grid-2">
-          <label class="field"><span>Age</span><input name="age" type="number" inputmode="numeric" value="${p.age}"></label>
+          <label class="field"><span>Age</span><input name="age" type="text" inputmode="numeric" value="${p.age}"></label>
           <label class="field"><span>Sex (for BMR)</span><select name="sex">${[['male', 'Male'], ['female', 'Female']].map(([v, l]) => html`<option value="${v}" ${p.sex === v ? 'selected' : ''}>${l}</option>`)}</select></label>
         </div>
         <label class="field"><span>Program start (day 1)</span><input name="startDate" type="date" value="${p.startDate || ''}"></label>
@@ -89,16 +89,16 @@ export default {
       <form class="card form" data-submit="save-targets">
         <p class="eyebrow">Daily targets</p>
         <div class="grid-4">
-          <label class="field"><span>kcal</span><input name="kcal" type="number" inputmode="numeric" value="${s.kcal}"></label>
-          <label class="field"><span>P g</span><input name="protein" type="number" inputmode="numeric" value="${s.protein}"></label>
-          <label class="field"><span>C g</span><input name="carbs" type="number" inputmode="numeric" value="${s.carbs}"></label>
-          <label class="field"><span>F g</span><input name="fat" type="number" inputmode="numeric" value="${s.fat}"></label>
+          <label class="field"><span>kcal</span><input name="kcal" type="text" inputmode="numeric" value="${s.kcal}"></label>
+          <label class="field"><span>P g</span><input name="protein" type="text" inputmode="numeric" value="${s.protein}"></label>
+          <label class="field"><span>C g</span><input name="carbs" type="text" inputmode="numeric" value="${s.carbs}"></label>
+          <label class="field"><span>F g</span><input name="fat" type="text" inputmode="numeric" value="${s.fat}"></label>
         </div>
         <p class="muted tiny">Carbs that fit: ${macrosFromTargets(s.kcal, s.protein, s.fat)} g.</p>
         <div class="grid-3">
-          <label class="field"><span>Water L</span><input name="waterL" type="number" inputmode="decimal" step="0.25" value="${s.waterL}"></label>
-          <label class="field"><span>Steps</span><input name="steps" type="number" inputmode="numeric" step="500" value="${s.steps}"></label>
-          <label class="field"><span>Sleep h</span><input name="sleepH" type="number" inputmode="decimal" step="0.25" value="${s.sleepH}"></label>
+          <label class="field"><span>Water L</span><input name="waterL" type="text" inputmode="decimal" step="0.25" value="${s.waterL}"></label>
+          <label class="field"><span>Steps</span><input name="steps" type="text" inputmode="numeric" step="500" value="${s.steps}"></label>
+          <label class="field"><span>Sleep h</span><input name="sleepH" type="text" inputmode="decimal" step="0.25" value="${s.sleepH}"></label>
         </div>
         <p class="eyebrow mt-s">Nudges & rotation</p>
         <label class="check-inline"><input type="checkbox" name="nudges" ${s.nudges ? 'checked' : ''}> Push me when I'm slipping</label>

@@ -72,6 +72,15 @@ function dispatch(kind, ev) {
   }
 }
 
+// Numeric fields are type="text" + inputmode: type="text" silently empties "7,5", and
+// Finnish-locale keypads only offer a comma. Normalise to a dot before any handler reads it.
+document.addEventListener('input', (ev) => {
+  const el = ev.target;
+  if (!el.matches?.('input[inputmode="decimal"], input[inputmode="numeric"]') || !el.value.includes(',')) return;
+  const pos = el.selectionStart;
+  el.value = el.value.replace(/,/g, '.');
+  el.setSelectionRange?.(pos, pos);
+}, true);
 document.addEventListener('click', (ev) => dispatch('act', ev));
 document.addEventListener('change', (ev) => dispatch('change', ev));
 document.addEventListener('input', (ev) => dispatch('input', ev));

@@ -31,8 +31,8 @@ function itemForm(item) {
       <label class="field"><span>What</span><input name="label" required value="${i.label}"></label>
       <div class="grid-3">
         <label class="field"><span>Start</span><input name="time" type="time" value="${i.time}" required></label>
-        <label class="field"><span>Minutes</span><input name="durationMin" type="number" inputmode="numeric" value="${i.durationMin}"></label>
-        <label class="field"><span>Alert before</span><input name="alarmMin" type="number" inputmode="numeric" value="${i.alarmMin ?? ''}" placeholder="none"></label>
+        <label class="field"><span>Minutes</span><input name="durationMin" type="text" inputmode="numeric" value="${i.durationMin}"></label>
+        <label class="field"><span>Alert before</span><input name="alarmMin" type="text" inputmode="numeric" value="${i.alarmMin ?? ''}" placeholder="none"></label>
       </div>
       <div class="field"><span>Days</span>
         <div class="day-chips">${WEEK.map((w) => html`<label class="day-chip"><input type="checkbox" name="days" value="${w}" ${i.days.includes(w) ? 'checked' : ''}><span>${WEEK_LABEL[w]}</span></label>`)}</div>

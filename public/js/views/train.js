@@ -57,8 +57,8 @@ function setRows(data, ex, entry, date, sug, prevBest) {
         return html`
         <div class="set ${s.done ? 'done' : ''}">
           <span class="set-n">${i + 1}${pr ? html`<em class="pr">PR</em>` : ''}</span>
-          <input id="w-${ex.id}-${i}" type="number" inputmode="decimal" step="0.25" value="${s.w}" placeholder="${bw ? '0' : sug.weight || '—'}" data-change="set-val" data-ex="${ex.id}" data-i="${i}" data-k="w">
-          <input id="r-${ex.id}-${i}" type="number" inputmode="numeric" step="1" value="${s.r}" placeholder="${low === high ? low : `${low}-${high}`}" data-change="set-val" data-ex="${ex.id}" data-i="${i}" data-k="r">
+          <input id="w-${ex.id}-${i}" type="text" inputmode="decimal" step="0.25" value="${s.w}" placeholder="${bw ? '0' : sug.weight || '—'}" data-change="set-val" data-ex="${ex.id}" data-i="${i}" data-k="w">
+          <input id="r-${ex.id}-${i}" type="text" inputmode="numeric" step="1" value="${s.r}" placeholder="${low === high ? low : `${low}-${high}`}" data-change="set-val" data-ex="${ex.id}" data-i="${i}" data-k="r">
           <button class="tick" data-act="set-done" data-ex="${ex.id}" data-i="${i}" aria-label="Mark set ${i + 1} done">${icon('check')}</button>
         </div>`;
       })}
@@ -93,7 +93,7 @@ function exerciseCard(data, ex, date, w, idx) {
         ${setRows(data, ex, entry, date, sug, prevBest)}
       ` : html`
         <div class="cardio-row">
-          <label class="quick-in"><input id="min-${ex.id}" type="number" inputmode="numeric" value="${entry?.min ?? ex.durationMin}" data-change="cardio-min" data-ex="${ex.id}"><em>min</em></label>
+          <label class="quick-in"><input id="min-${ex.id}" type="text" inputmode="numeric" value="${entry?.min ?? ex.durationMin}" data-change="cardio-min" data-ex="${ex.id}"><em>min</em></label>
           <button class="btn ${entry?.done ? 'done' : 'ghost'}" data-act="cardio-done" data-ex="${ex.id}">${icon('check')} ${entry?.done ? 'Done' : 'Mark done'}</button>
         </div>
       `}
@@ -144,7 +144,7 @@ function sessionView(data) {
         <p class="eyebrow">Session notes</p>
         <textarea id="in-wnote" rows="2" placeholder="Energy, pain, what to change next time…" data-change="wnote">${w?.note || ''}</textarea>
         <label class="field mt-s"><span>Effort (RPE 1–10)</span>
-          <input id="in-rpe" type="number" inputmode="numeric" min="1" max="10" value="${w?.rpe ?? ''}" data-change="rpe"></label>
+          <input id="in-rpe" type="text" inputmode="numeric" min="1" max="10" value="${w?.rpe ?? ''}" data-change="rpe"></label>
         ${w?.finishedAt
           ? html`<button class="btn ghost block mt" data-act="reopen">Reopen session</button>`
           : html`<button class="btn primary block mt" data-act="finish">${icon('flag')} Finish & log session</button>`}
@@ -160,7 +160,7 @@ function routineView(data) {
     <section class="card">
       <div class="row between">
         <div><p class="eyebrow">Session budget</p><h3>${budget} min in the gym</h3></div>
-        <label class="quick-in narrow"><input id="in-budget" type="number" inputmode="numeric" value="${budget}" data-change="budget"><em>min</em></label>
+        <label class="quick-in narrow"><input id="in-budget" type="text" inputmode="numeric" value="${budget}" data-change="budget"><em>min</em></label>
       </div>
       <p class="muted small">Commute + shower ride on top. Keep the whole block ≤ 2 h.</p>
     </section>
@@ -210,14 +210,14 @@ function exerciseForm(data, dayId, ex) {
       <label class="field"><span>Type</span>
         <select name="kind">${[['strength', 'Weights'], ['bodyweight', 'Bodyweight'], ['cardio', 'Cardio / timed']].map(([v, l]) => html`<option value="${v}" ${e.kind === v ? 'selected' : ''}>${l}</option>`)}</select></label>
       <div class="grid-3">
-        <label class="field"><span>Sets</span><input name="sets" type="number" inputmode="numeric" min="1" value="${e.sets}"></label>
+        <label class="field"><span>Sets</span><input name="sets" type="text" inputmode="numeric" min="1" value="${e.sets}"></label>
         <label class="field"><span>Reps</span><input name="reps" value="${e.reps}" placeholder="8-10"></label>
-        <label class="field"><span>Rest s</span><input name="restSec" type="number" inputmode="numeric" value="${e.restSec}"></label>
+        <label class="field"><span>Rest s</span><input name="restSec" type="text" inputmode="numeric" value="${e.restSec}"></label>
       </div>
       <div class="grid-3">
-        <label class="field"><span>Start kg</span><input name="startWeight" type="number" inputmode="decimal" step="0.25" value="${e.startWeight}"></label>
-        <label class="field"><span>+kg step</span><input name="increment" type="number" inputmode="decimal" step="0.25" value="${e.increment}"></label>
-        <label class="field"><span>Minutes</span><input name="durationMin" type="number" inputmode="numeric" value="${e.durationMin}"></label>
+        <label class="field"><span>Start kg</span><input name="startWeight" type="text" inputmode="decimal" step="0.25" value="${e.startWeight}"></label>
+        <label class="field"><span>+kg step</span><input name="increment" type="text" inputmode="decimal" step="0.25" value="${e.increment}"></label>
+        <label class="field"><span>Minutes</span><input name="durationMin" type="text" inputmode="numeric" value="${e.durationMin}"></label>
       </div>
       <label class="field"><span>Coaching cue</span><textarea name="cue" rows="2">${e.cue}</textarea></label>
       <div class="row gap mt">

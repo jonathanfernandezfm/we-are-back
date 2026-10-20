@@ -88,7 +88,7 @@ function bodyCard(data) {
       ${lineChart({ series: [{ points: pts, cls: 'raw', dots: true }, { points: trendPts, cls: 'trend' }], goal: pts.length ? goal : null, xFmt: xf, yFmt: (v) => num(v, 0) })}
       <p class="muted tiny">Dots = daily scale. Line = 7-day average — the only number that matters. ${eta ? `At this pace: goal ${goal} kg in ~${eta} weeks (${fmtDay(addDays(t, eta * 7), { month: 'short', year: 'numeric' })}).` : ''}</p>
       <div class="row gap mt-s">
-        <label class="quick-in grow"><input id="in-waist" type="number" inputmode="decimal" step="0.5" placeholder="Waist today" value="${data.body?.[t]?.waist ?? ''}" data-change="waist"><em>cm</em></label>
+        <label class="quick-in grow"><input id="in-waist" type="text" inputmode="decimal" step="0.5" placeholder="Waist today" value="${data.body?.[t]?.waist ?? ''}" data-change="waist"><em>cm</em></label>
       </div>
       ${waist.length ? html`<p class="small mt-s mono">Waist: ${waist.slice(-5).map(([d, v]) => `${fmtDay(d, { day: 'numeric', month: 'short' })} ${v.waist}`).join(' → ')} cm</p>` : html`<p class="muted tiny mt-s">Measure your waist (at the navel) every Sunday. Scale lies sometimes, the tape rarely does.</p>`}
     </section>`;

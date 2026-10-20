@@ -134,15 +134,15 @@ export default {
         <div class="quick">
           <label class="quick-cell">
             <span>Weight</span>
-            <span class="quick-in"><input id="in-weight" type="number" inputmode="decimal" step="0.1" min="30" max="300" value="${body.weight ?? ''}" placeholder="—" data-change="weight"><em>kg</em></span>
+            <span class="quick-in"><input id="in-weight" type="text" inputmode="decimal" step="0.1" min="30" max="300" value="${body.weight ?? ''}" placeholder="—" data-change="weight"><em>kg</em></span>
           </label>
           <label class="quick-cell">
             <span>Sleep</span>
-            <span class="quick-in"><input id="in-sleep" type="number" inputmode="decimal" step="0.25" min="0" max="16" value="${h.sleep ?? ''}" placeholder="—" data-change="habit" data-key="sleep"><em>h</em></span>
+            <span class="quick-in"><input id="in-sleep" type="text" inputmode="decimal" step="0.25" min="0" max="16" value="${h.sleep ?? ''}" placeholder="—" data-change="habit" data-key="sleep"><em>h</em></span>
           </label>
           <label class="quick-cell">
             <span>Steps</span>
-            <span class="quick-in"><input id="in-steps" type="number" inputmode="numeric" step="100" min="0" value="${h.steps ?? ''}" placeholder="—" data-change="habit" data-key="steps"></span>
+            <span class="quick-in"><input id="in-steps" type="text" inputmode="numeric" step="100" min="0" value="${h.steps ?? ''}" placeholder="—" data-change="habit" data-key="steps"></span>
           </label>
           <div class="quick-cell">
             <span>Water · ${num(Number(h.water) || 0, 2)} / ${st.waterL} L</span>
