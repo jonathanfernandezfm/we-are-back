@@ -72,7 +72,7 @@ function dispatch(kind, ev) {
   }
 }
 
-// Numeric fields are type="text" + inputmode: type="text" silently empties "7,5", and
+// Numeric fields are type="text" + inputmode: type="number" silently empties "7,5", and
 // Finnish-locale keypads only offer a comma. Normalise to a dot before any handler reads it.
 document.addEventListener('input', (ev) => {
   const el = ev.target;
