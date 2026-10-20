@@ -56,7 +56,8 @@ function dayTab(data) {
           <p class="eyebrow">${SLOT_LABEL[slot]}</p>
           <button class="chip" data-act="swap" data-slot="${slot}">${icon('swap')} Swap</button>
         </div>
-        <h3>${e.name || 'Nothing planned'}</h3>
+        ${e.dish ? html`<button class="meal-title" data-act="portion-sheet" data-slot="${slot}"><h3>${e.name}</h3><small class="muted">${icon('chev')} Portion</small></button>`
+          : html`<h3>${e.name || 'Nothing planned'}</h3>`}
         ${m ? macroLine(m) : html`<p class="muted small">Pick a dish from your pool.</p>`}
         ${e.dish ? html`
           <div class="row between mt-s">
@@ -87,6 +88,20 @@ function dayTab(data) {
         <button class="btn ghost block" type="submit">${icon('plus')} Add extra</button>
       </form>
     </section>`;
+}
+
+// Weighable units round to whole numbers; counted ones (eggs, slices, lemon) keep quarters.
+const qtyLabel = (qty, unit) => `${qty.toLocaleString(undefined, { maximumFractionDigits: ['g', 'ml'].includes(unit) ? 0 : 2 })} ${unit}`;
+
+function portionSheet(data, e) {
+  const rows = (e.dish.ingredients || []).map((i) => ({ p: productById(data, i.productId), qty: (Number(i.qty) || 0) * e.portion })).filter((x) => x.p);
+  return html`
+    <p class="muted small">${num(e.portion, 2)}× portion · ${macroLine(scale(pickMacros(e.dish), e.portion))}</p>
+    ${rows.length ? html`<ul class="portion-list">${rows.map(({ p, qty }) => html`
+      <li><span class="grow">${p.name}</span><b class="mono">${qtyLabel(qty, p.unit)}</b></li>`)}</ul>`
+      : html`<p class="muted">No ingredients on this dish yet — add them under Dishes.</p>`}
+    ${e.dish.method ? html`<p class="eyebrow mt">Method</p><p class="small">${e.dish.method}</p>` : ''}
+    <p class="muted tiny mt-s">Raw / dry weights. Change the portion with the − / + stepper on the card.</p>`;
 }
 
 // ---------- WEEK ----------
@@ -363,6 +378,10 @@ export default {
         const s = (day.slots[slot] ||= { dishId: e.dishId });
         s.portion = Math.max(0.25, Math.min(3, (s.portion ?? 1) + Number(el.dataset.d)));
       });
+    },
+    'portion-sheet'(el, _, data) {
+      const e = slotEntry(data, selDate(), el.dataset.slot);
+      if (e.dish) openSheet(e.dish.name, portionSheet(data, e));
     },
     swap(el, _, data) {
       openSheet(`${SLOT_LABEL[el.dataset.slot]} · ${fmtDay(selDate())}`, dishPicker(data, el.dataset.slot, { date: selDate(), mode: 'day-pick' }));
