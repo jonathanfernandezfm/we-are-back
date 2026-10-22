@@ -137,6 +137,14 @@ export default {
             <span class="quick-in"><input id="in-weight" type="text" inputmode="decimal" step="0.1" min="30" max="300" value="${body.weight ?? ''}" placeholder="—" data-change="weight"><em>kg</em></span>
           </label>
           <label class="quick-cell">
+            <span>Body fat</span>
+            <span class="quick-in"><input id="in-fat" type="text" inputmode="decimal" step="0.1" min="3" max="70" value="${body.fatPct ?? ''}" placeholder="—" data-change="body" data-key="fatPct"><em>%</em></span>
+          </label>
+          <label class="quick-cell">
+            <span>Muscle</span>
+            <span class="quick-in"><input id="in-muscle" type="text" inputmode="decimal" step="0.1" min="10" max="150" value="${body.muscleKg ?? ''}" placeholder="—" data-change="body" data-key="muscleKg"><em>kg</em></span>
+          </label>
+          <label class="quick-cell">
             <span>Sleep</span>
             <span class="quick-in"><input id="in-sleep" type="text" inputmode="decimal" step="0.25" min="0" max="16" value="${h.sleep ?? ''}" placeholder="—" data-change="habit" data-key="sleep"><em>h</em></span>
           </label>
@@ -209,6 +217,16 @@ export default {
         (d.body[date] ||= {}).weight = Math.round(v * 10) / 10;
       });
       if (v) toast('Weigh-in logged.');
+    },
+    // Tanita readings: body fat % and muscle mass kg, stored next to the weigh-in.
+    body(el) {
+      const date = today();
+      const key = el.dataset.key;
+      const v = parseFloat(String(el.value).replace(',', '.'));
+      mutate(`body.${date}`, (d) => {
+        if (!v) { if (d.body[date]) delete d.body[date][key]; return; }
+        (d.body[date] ||= {})[key] = Math.round(v * 10) / 10;
+      });
     },
     habit(el) {
       const date = today();

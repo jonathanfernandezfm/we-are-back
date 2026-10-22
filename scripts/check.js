@@ -38,7 +38,7 @@ globalThis.location = { hash: '', origin: 'http://localhost', href: '' };
     const d = lib.addDays(start, i);
     const ws = lib.weekStart(d);
     data.plan[ws] ||= lib.generateWeekPlan(data, ws);
-    data.body[d] = { weight: 130 - i * 0.12 + (i % 3) * 0.3 };
+    data.body[d] = { weight: 130 - i * 0.12 + (i % 3) * 0.3, fatPct: 34 - i * 0.05, muscleKg: 80 + (i % 2) * 0.2 };
     data.habits[d] = { water: 3.5, steps: 9000, sleep: 7.5, clean: i % 4 !== 0 };
     data.food[d] = { slots: {}, extras: [] };
     for (const slot of lib.SLOTS) {

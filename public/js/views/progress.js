@@ -76,6 +76,12 @@ function bodyCard(data) {
   const trendPts = series.map((p) => ({ x: parseIso(p.date).getTime(), y: trendWeight(series, p.date) }));
   const xf = (x) => new Date(x).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
   const waist = Object.entries(data.body || {}).filter(([, v]) => v.waist).sort(([a], [b]) => a.localeCompare(b));
+  const comp = Object.entries(data.body || {}).filter(([, v]) => v.fatPct || v.muscleKg).sort(([a], [b]) => a.localeCompare(b));
+  const firstOf = (k) => comp.find(([, v]) => v[k])?.[1][k];
+  const lastOf = (k) => comp.findLast(([, v]) => v[k])?.[1][k];
+  const compDelta = (k) => (comp.length > 1 && firstOf(k) != null ? lastOf(k) - firstOf(k) : null);
+  const fatDelta = compDelta('fatPct');
+  const muscleDelta = compDelta('muscleKg');
   return html`
     <section class="card">
       <p class="eyebrow">Body weight</p>
@@ -90,6 +96,14 @@ function bodyCard(data) {
       <div class="row gap mt-s">
         <label class="quick-in grow"><input id="in-waist" type="text" inputmode="decimal" step="0.5" placeholder="Waist today" value="${data.body?.[t]?.waist ?? ''}" data-change="waist"><em>cm</em></label>
       </div>
+      ${comp.length ? html`
+        <div class="stats-4 mt-s">
+          <div><b class="mono">${lastOf('fatPct') != null ? num(lastOf('fatPct'), 1) : '—'}</b><small>fat %</small></div>
+          <div><b class="mono ${fatDelta != null ? (fatDelta <= 0 ? 'good' : 'bad') : ''}">${fatDelta != null ? `${fatDelta > 0 ? '+' : ''}${num(fatDelta, 1)}` : '—'}</b><small>fat % since start</small></div>
+          <div><b class="mono">${lastOf('muscleKg') != null ? num(lastOf('muscleKg'), 1) : '—'}</b><small>muscle kg</small></div>
+          <div><b class="mono ${muscleDelta != null ? (muscleDelta >= 0 ? 'good' : 'bad') : ''}">${muscleDelta != null ? `${muscleDelta > 0 ? '+' : ''}${num(muscleDelta, 1)}` : '—'}</b><small>muscle since start</small></div>
+        </div>
+        <p class="muted tiny">Tanita numbers swing with hydration. Same time, same conditions, and watch the weekly direction, not single days.</p>` : ''}
       ${waist.length ? html`<p class="small mt-s mono">Waist: ${waist.slice(-5).map(([d, v]) => `${fmtDay(d, { day: 'numeric', month: 'short' })} ${v.waist}`).join(' → ')} cm</p>` : html`<p class="muted tiny mt-s">Measure your waist (at the navel) every Sunday. Scale lies sometimes, the tape rarely does.</p>`}
     </section>`;
 }
