@@ -1,6 +1,6 @@
 // Client state: localStorage cache + debounced sync to the server.
 // Offline-first: the gym basement has no signal, logging must never block.
-import { seed, DATA_VERSION, PROGRAM_START, SCHEDULE, PRODUCTS, DISHES } from './defaults.js';
+import { seed, DATA_VERSION, PROGRAM_START, SCHEDULE, PRODUCTS, DISHES, ROUTINE } from './defaults.js';
 
 const CACHE_KEY = 'wab.cache.v1';
 const listeners = new Set();
@@ -102,8 +102,15 @@ const MIGRATIONS = {
     upsertById(d.products, PRODUCTS);
     upsertById(d.dishes, DISHES);
   },
+  // 2026-10-22: the gym has no assisted pull-up machine; the pulldown stays a pulldown.
+  4(d) {
+    const fresh = ROUTINE.days.flatMap((day) => day.exercises).find((e) => e.id === 'neutral-pulldown');
+    for (const day of d.routine?.days || []) {
+      for (const e of day.exercises || []) if (e.id === fresh.id) Object.assign(e, { name: fresh.name, cue: fresh.cue });
+    }
+  },
 };
-const MIGRATED_PATHS = ['version', 'schedule', 'products', 'dishes', 'plan', 'settings', 'profile'];
+const MIGRATED_PATHS = ['version', 'schedule', 'products', 'dishes', 'plan', 'settings', 'profile', 'routine'];
 
 export function migrate(d) {
   const base = seed();

@@ -61,7 +61,7 @@ export const ROUTINE = {
       id: 'upper-b', name: 'Upper B', focus: 'Pull emphasis', weekday: 'thu',
       exercises: [
         cardio('warm-rower-2', 'Rower (warm-up)', 8, 'Easy, build the last 2 min.'),
-        ex('neutral-pulldown', 'Neutral-grip pulldown / assisted pull-up', { sets: 4, reps: '8-10', restSec: 120, startWeight: 45, cue: 'Assisted pull-up: log the assistance as negative.' }),
+        ex('neutral-pulldown', 'Neutral-grip pulldown', { sets: 4, reps: '8-10', restSec: 120, startWeight: 45, cue: 'Chest up, pull the handle to your upper chest.' }),
         ex('incline-db-press', 'Incline dumbbell press', { sets: 3, reps: '8-10', restSec: 120, startWeight: 16, increment: 2, cue: 'Per dumbbell. 30° bench.' }),
         ex('chest-supported-row', 'Chest-supported row', { sets: 3, reps: '10-12', restSec: 90, startWeight: 40, cue: 'No chest lift off the pad.' }),
         ex('cable-lateral', 'Cable lateral raise', { sets: 3, reps: '12-15', restSec: 60, startWeight: 5, increment: 1.25, cue: 'Lead with the elbow.' }),
@@ -251,7 +251,7 @@ export const SCHEDULE = [
   item('review', 'Weekly review', '20:30', 20, ['sun'], 0, 'Data → Weekly review. Adjust one thing.', 'routine'),
 ];
 
-export const DATA_VERSION = 3;
+export const DATA_VERSION = 4;
 // Day 1 of the comeback. A fresh install before this date starts here; later installs start the day they're created.
 export const PROGRAM_START = '2026-10-20';
 
