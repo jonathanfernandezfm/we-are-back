@@ -194,10 +194,10 @@ export default {
     check(el) {
       const id = el.dataset.id;
       const date = today();
-      if (id === 'clean') {
+      if (id === 'clean' || id === 'creatine') {
         mutate(`habits.${date}`, (d) => {
           const h = (d.habits[date] ||= {});
-          h.clean = !h.clean;
+          h[id] = !h[id];
         });
       } else if (id === 'train') {
         location.hash = '#/train';

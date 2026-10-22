@@ -327,6 +327,9 @@ export const bmi = (kg, cm) => kg / (cm / 100) ** 2;
 
 // ---------- daily score: the non-negotiables ----------
 
+// Creatine joined the checklist on this day; earlier days keep their original score.
+const CREATINE_START = '2026-10-22';
+
 export function dayChecklist(data, date) {
   const s = data.settings;
   const h = data.habits?.[date] || {};
@@ -347,6 +350,7 @@ export function dayChecklist(data, date) {
   if (day) items.push({ id: 'steps', label: `${s.steps.toLocaleString()} steps`, done: (Number(h.steps) || 0) >= s.steps, auto: true });
   items.push({ id: 'sleep', label: `Slept ${s.sleepH} h`, done: (Number(h.sleep) || 0) >= s.sleepH - 0.25, auto: true });
   items.push({ id: 'clean', label: 'No alcohol, no junk', done: !!h.clean, auto: false });
+  if (date >= CREATINE_START) items.push({ id: 'creatine', label: 'Creatine 5 g', done: !!h.creatine, auto: false });
   return items;
 }
 
