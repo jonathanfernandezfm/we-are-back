@@ -1,6 +1,7 @@
 // Client state: localStorage cache + debounced sync to the server.
 // Offline-first: the gym basement has no signal, logging must never block.
 import { seed, DATA_VERSION, PROGRAM_START, SCHEDULE, PRODUCTS, DISHES, ROUTINE } from './defaults.js';
+import { weekStart, addDays } from './lib.js';
 
 const CACHE_KEY = 'wab.cache.v1';
 const listeners = new Set();
@@ -108,6 +109,18 @@ const MIGRATIONS = {
     for (const day of d.routine?.days || []) {
       for (const e of day.exercises || []) if (e.id === fresh.id) Object.assign(e, { name: fresh.name, cue: fresh.cue });
     }
+  },
+  // 2026-10-24: weeks run Saturday → Friday. Plans keyed by Monday are re-keyed day by day to their Saturday week.
+  5(d) {
+    const OLD_WEEK = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+    const plan = {};
+    for (const [monday, week] of Object.entries(d.plan || {})) {
+      OLD_WEEK.forEach((wd, i) => {
+        if (!week?.[wd]) return;
+        (plan[weekStart(addDays(monday, i))] ||= {})[wd] = week[wd];
+      });
+    }
+    d.plan = plan;
   },
 };
 const MIGRATED_PATHS = ['version', 'schedule', 'products', 'dishes', 'plan', 'settings', 'profile', 'routine'];

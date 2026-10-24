@@ -1,6 +1,8 @@
 // Pure domain logic: dates, nutrition, training analytics, scoring.
 
-export const WEEK = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+// Weeks run Saturday → Friday: shopping and cooking start on Saturday.
+export const WEEK = ['sat', 'sun', 'mon', 'tue', 'wed', 'thu', 'fri'];
+const JS_DAY = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']; // Date#getDay order
 export const WEEK_LABEL = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' };
 export const SLOTS = ['breakfast', 'lunch', 'snack', 'dinner'];
 export const SLOT_LABEL = { breakfast: 'Breakfast', lunch: 'Lunch', snack: 'Snack', dinner: 'Dinner' };
@@ -24,7 +26,7 @@ export function addDays(s, n) {
   return iso(d);
 }
 export function weekdayKey(s) {
-  return WEEK[(parseIso(s).getDay() + 6) % 7];
+  return JS_DAY[parseIso(s).getDay()];
 }
 export function weekStart(s) {
   return addDays(s, -WEEK.indexOf(weekdayKey(s)));
@@ -71,7 +73,8 @@ export function plannedDishId(data, date, slot) {
 // What is (or will be) eaten in a slot: the logged choice wins over the plan.
 export function slotEntry(data, date, slot) {
   const logged = data.food?.[date]?.slots?.[slot];
-  const dishId = logged?.dishId || plannedDishId(data, date, slot);
+  // An explicit null means "nothing" was picked; only a missing dishId falls back to the plan.
+  const dishId = logged?.dishId !== undefined ? logged.dishId : plannedDishId(data, date, slot);
   const dish = dishId ? dishById(data, dishId) : null;
   const portion = logged?.portion ?? 1;
   const macros = logged?.eaten && logged.snapshot ? logged.snapshot : dish ? pickMacros(dish) : null;
@@ -98,10 +101,12 @@ export function dayTotals(data, date, { includePlanned = false } = {}) {
   let meals = 0;
   for (const slot of SLOTS) {
     const e = slotEntry(data, date, slot);
+    // An empty slot can be marked eaten (food logged as extras instead): it counts as logged, with no macros.
+    if (e.eaten) meals++;
     if (!e.macros) continue;
     const m = scale(e.macros, e.portion);
     planned = addMacros(planned, m);
-    if (e.eaten) { eaten = addMacros(eaten, m); meals++; }
+    if (e.eaten) eaten = addMacros(eaten, m);
   }
   for (const x of data.food?.[date]?.extras || []) {
     const m = { kcal: +x.kcal || 0, protein: +x.protein || 0, carbs: +x.carbs || 0, fat: +x.fat || 0 };

@@ -1,5 +1,5 @@
 import { init, store, subscribe, onStatus, mutate } from './store.js';
-import { today, weekStart, weekdayKey, addDays, generateWeekPlan } from './lib.js';
+import { today, weekStart, weekdayKey, addDays, generateWeekPlan, WEEK } from './lib.js';
 import { closeSheet, sheetOpen, toast, icon } from './ui.js';
 import { setRender } from './bus.js';
 import { startReminders } from './reminders.js';
@@ -118,14 +118,15 @@ onStatus((s) => {
 
 setRender(render);
 
-// The rotation runs itself: a week without a plan gets one. On weekends, next week too (Sunday is prep day).
+// The rotation runs itself: a week without a plan gets one. On Friday, next week too (Saturday is shopping day).
+// Weeks missing some days (e.g. after re-keying to Saturday starts) get those days filled in.
 function ensureWeekPlans() {
   const ws = weekStart(today());
   const weeks = [ws];
-  if (['sat', 'sun'].includes(weekdayKey(today()))) weeks.push(addDays(ws, 7));
-  const missing = weeks.filter((w) => !store.data.plan?.[w]);
+  if (weekdayKey(today()) === 'fri') weeks.push(addDays(ws, 7));
+  const missing = weeks.filter((w) => WEEK.some((wd) => !store.data.plan?.[w]?.[wd]));
   if (!missing.length) return;
   mutate(missing.map((w) => `plan.${w}`), (d) => {
-    for (const w of missing) d.plan[w] = generateWeekPlan(d, w);
+    for (const w of missing) d.plan[w] = { ...generateWeekPlan(d, w), ...d.plan[w] };
   }, { silent: true });
 }

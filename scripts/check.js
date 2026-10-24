@@ -98,9 +98,9 @@ globalThis.location = { hash: '', origin: 'http://localhost', href: '' };
   old.plan['2026-10-19'] = { mon: { snack: 'skyr-almonds' } };
   old.schedule = [{ id: 'training', label: 'Training', time: '18:00', durationMin: 75, days: ['mon'] }];
   store.migrate(old);
-  assert(old.version === 4, 'migrated to v4');
+  assert(old.version === 5, 'migrated to v5');
   assert(!old.products.some((p) => p.id === 'skyr') && !old.dishes.some((d) => d.id === 'skyr-almonds'), 'skyr removed');
-  assert(old.plan['2026-10-19'].mon.snack === 'rahka-snack', 'plan skyr → rahka');
+  assert(old.plan['2026-10-17'].mon.snack === 'rahka-snack', 'plan skyr → rahka');
   assert(old.schedule.find((i) => i.id === 'training').time === '07:00', 'morning training');
   assert(old.profile.startDate === '2026-10-20', 'start date set');
   const linked = old.products.filter((p) => p.url).length;
@@ -112,7 +112,7 @@ globalThis.location = { hash: '', origin: 'http://localhost', href: '' };
   v2.products.find((p) => p.id === 'eggs').url = 'https://www.s-kaupat.fi/tuote/kananmunat-s-10-kpl/6417183043535';
   v2.products.push({ id: 'custom', name: 'My own product', search: 'x', packQty: 1, unit: 'pcs', price: 1 });
   store.migrate(v2);
-  assert(v2.version === 4, 'migrated v2 → v4');
+  assert(v2.version === 5, 'migrated v2 → v5');
   assert(v2.products.find((p) => p.id === 'eggs').url.endsWith('/6414893094918'), 'stale egg link replaced');
   assert(v2.products.some((p) => p.id === 'custom'), 'custom product kept');
 
@@ -124,6 +124,29 @@ globalThis.location = { hash: '', origin: 'http://localhost', href: '' };
   store.migrate(v3);
   assert(pd.name === 'Neutral-grip pulldown' && !/assist/i.test(pd.cue), 'pulldown renamed');
   assert(pd.startWeight === 52, 'pulldown weight kept');
+
+  // Weeks run Saturday → Friday.
+  assert(lib.weekStart('2026-10-24') === '2026-10-24' && lib.weekStart('2026-10-30') === '2026-10-24', 'week starts Saturday, ends Friday');
+  assert(lib.weekdayKey('2026-10-25') === 'sun' && lib.weekDates('2026-10-27')[0] === '2026-10-24', 'weekday keys and dates');
+
+  // v4 → v5 migration: Monday-keyed plans are re-keyed day by day to Saturday weeks.
+  const v4 = seed();
+  v4.version = 4;
+  v4.plan = { '2026-10-19': { mon: { lunch: 'a' }, sat: { lunch: 'b' }, sun: { lunch: 'c' } }, '2026-10-26': { mon: { lunch: 'd' }, fri: { lunch: 'e' } } };
+  store.migrate(v4);
+  assert(v4.version === 5, 'migrated v4 → v5');
+  assert(v4.plan['2026-10-17'].mon.lunch === 'a', 'Mon 19 → week of Sat 17');
+  assert(v4.plan['2026-10-24'].sat.lunch === 'b' && v4.plan['2026-10-24'].sun.lunch === 'c' && v4.plan['2026-10-24'].mon.lunch === 'd', 'Sat 24–Mon 26 → week of Sat 24');
+  assert(v4.plan['2026-10-24'].fri.lunch === 'e', 'Fri 30 → week of Sat 24');
+
+  // A slot set to "nothing" stays empty (no fallback to the plan) and still counts as logged once marked eaten.
+  const nd = seed();
+  nd.plan['2026-10-24'] = lib.generateWeekPlan(nd, '2026-10-24');
+  nd.food['2026-10-27'] = { slots: { lunch: { dishId: null, eaten: true, portion: 1 } }, extras: [{ id: 'x', name: 'Pizza', kcal: 900, protein: 40, carbs: 90, fat: 40 }] };
+  const ne = lib.slotEntry(nd, '2026-10-27', 'lunch');
+  assert(ne.dish === null && ne.eaten, 'nothing slot stays empty and eaten');
+  const nt = lib.dayTotals(nd, '2026-10-27');
+  assert(nt.meals === 1 && nt.kcal === 900, `empty eaten slot counts as a meal (${nt.meals}, ${nt.kcal} kcal)`);
   const gym = old.schedule.filter((i) => i.kind === 'gym' && i.days.includes('tue'));
   const span = Math.max(...gym.map((i) => lib.toMinutes(i.time) + i.durationMin)) - Math.min(...gym.map((i) => lib.toMinutes(i.time)));
   assert(span <= 120, `gym block ${span} min ≤ 120`);

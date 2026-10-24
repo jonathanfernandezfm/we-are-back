@@ -9,8 +9,8 @@ import {
 
 const ui = { tab: 'day', date: null, week: null };
 const selDate = () => ui.date || today();
-// On weekends the planning/shopping focus is next week (Sunday = prep day).
-const selWeek = () => ui.week || (['sat', 'sun'].includes(weekdayKey(today())) && ui.tab !== 'day' ? addDays(weekStart(today()), 7) : weekStart(today()));
+// On Friday the planning/shopping focus is next week (Saturday = shopping day).
+const selWeek = () => ui.week || (weekdayKey(today()) === 'fri' && ui.tab !== 'day' ? addDays(weekStart(today()), 7) : weekStart(today()));
 const eur = (n) => `${num(n, 2)} €`;
 const POOL_LABEL = { breakfast: 'Breakfast', main: 'Lunch / dinner (prep)', snack: 'Snack', any: 'Any slot' };
 
@@ -59,15 +59,15 @@ function dayTab(data) {
         ${e.dish ? html`<button class="meal-title" data-act="portion-sheet" data-slot="${slot}"><h3>${e.name}</h3><small class="muted">${icon('chev')} Portion</small></button>`
           : html`<h3>${e.name || 'Nothing planned'}</h3>`}
         ${m ? macroLine(m) : html`<p class="muted small">Pick a dish from your pool.</p>`}
-        ${e.dish ? html`
-          <div class="row between mt-s">
-            <div class="stepper">
-              <button data-act="portion" data-slot="${slot}" data-d="-0.25" aria-label="Less">${icon('minus')}</button>
-              <span class="mono">${num(e.portion, 2)}×</span>
-              <button data-act="portion" data-slot="${slot}" data-d="0.25" aria-label="More">${icon('plus')}</button>
-            </div>
-            <button class="btn ${e.eaten ? 'done' : 'primary'}" data-act="eat" data-slot="${slot}">${icon('check')} ${e.eaten ? 'Eaten' : 'Mark eaten'}</button>
-          </div>` : ''}
+        <div class="row between mt-s">
+          ${e.dish ? html`
+          <div class="stepper">
+            <button data-act="portion" data-slot="${slot}" data-d="-0.25" aria-label="Less">${icon('minus')}</button>
+            <span class="mono">${num(e.portion, 2)}×</span>
+            <button data-act="portion" data-slot="${slot}" data-d="0.25" aria-label="More">${icon('plus')}</button>
+          </div>` : html`<span></span>`}
+          <button class="btn ${e.eaten ? 'done' : 'primary'}" data-act="eat" data-slot="${slot}">${icon('check')} ${e.eaten ? 'Eaten' : 'Mark eaten'}</button>
+        </div>
       </section>`;
     })}
 
@@ -198,7 +198,7 @@ function shopTab(data) {
             <div class="grow"><b>${dish.name}</b><small class="muted">${dish.method || ''}</small></div>
           </li>`)}
       </ul>
-      <p class="muted tiny">Cook mains for Mon–Thu on Sunday; Wednesday night top-up for Fri–Sun keeps fish and chicken fresh.</p>
+      <p class="muted tiny">Cook mains for Sat–Tue on Saturday; Tuesday night top-up for Wed–Fri keeps fish and chicken fresh.</p>
     </section>
 
     <section class="card shop-total">
@@ -394,7 +394,7 @@ export default {
         const s = (day.slots[slot] ||= { portion: 1 });
         s.dishId = id || null;
         if (s.eaten && id) s.snapshot = pickMacros(dishById(data, id));
-        if (!id) { s.eaten = false; delete s.snapshot; }
+        if (!id) delete s.snapshot;
       });
       closeSheet();
     },

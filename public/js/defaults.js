@@ -251,7 +251,7 @@ export const SCHEDULE = [
   item('review', 'Weekly review', '20:30', 20, ['sun'], 0, 'Data → Weekly review. Adjust one thing.', 'routine'),
 ];
 
-export const DATA_VERSION = 4;
+export const DATA_VERSION = 5;
 // Day 1 of the comeback. A fresh install before this date starts here; later installs start the day they're created.
 export const PROGRAM_START = '2026-10-20';
 
