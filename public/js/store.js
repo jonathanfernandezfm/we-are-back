@@ -122,6 +122,22 @@ const MIGRATIONS = {
     }
     d.plan = plan;
   },
+  // 2026-10-25: week 1 review. Working weights reset from logged sessions (pyramided sets no longer drive suggestions),
+  // the collapsing chest-supported row and quad-heavy split squat are swapped, glute and low-back cues sharpened.
+  6(d) {
+    const fresh = Object.fromEntries(ROUTINE.days.flatMap((day) => day.exercises).map((e) => [e.id, e]));
+    const swaps = { 'chest-supported-row': 'neutral-cable-row', 'split-squat': 'cable-pull-through' };
+    const working = ['leg-press', 'db-rdl', 'leg-curl', 'leg-extension', 'farmer-carry', 'cable-woodchop', 'neutral-pulldown', 'incline-db-press',
+      'cable-lateral', 'face-pull', 'hammer-curl', 'overhead-triceps', 'goblet-squat', 'hip-thrust', 'seated-leg-curl', 'seated-calf', 'pallof-press'];
+    for (const day of d.routine?.days || []) {
+      day.exercises = (day.exercises || []).map((e) => {
+        if (swaps[e.id]) return structuredClone(fresh[swaps[e.id]]);
+        if (working.includes(e.id)) Object.assign(e, { startWeight: fresh[e.id].startWeight, startFrom: '2026-10-25' });
+        if (e.id === 'hip-thrust' || e.id === 'back-extension') Object.assign(e, { reps: fresh[e.id].reps, cue: fresh[e.id].cue });
+        return e;
+      });
+    }
+  },
 };
 const MIGRATED_PATHS = ['version', 'schedule', 'products', 'dishes', 'plan', 'settings', 'profile', 'routine'];
 

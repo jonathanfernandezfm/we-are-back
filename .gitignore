@@ -2,3 +2,6 @@ node_modules/
 data/
 .env
 .atl/
+
+# Personal data exports
+we-are-back-*.json

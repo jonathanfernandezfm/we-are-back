@@ -36,9 +36,9 @@ export const ROUTINE = {
       id: 'lower-a', name: 'Lower A', focus: 'Quads + hinge', weekday: 'tue',
       exercises: [
         cardio('warm-bike-1', 'Stationary bike (warm-up)', 8, 'Easy spin, cadence 80+.'),
-        ex('leg-press', 'Leg press', { sets: 4, reps: '10-12', restSec: 120, startWeight: 100, increment: 5, cue: 'Full depth you control. Never lock the knees.' }),
-        ex('db-rdl', 'Dumbbell Romanian deadlift', { sets: 3, reps: '8-10', restSec: 120, startWeight: 20, increment: 2, cue: 'Per dumbbell. Hips back, flat back, feel hamstrings.' }),
-        ex('leg-curl', 'Lying/seated leg curl', { sets: 3, reps: '10-12', restSec: 75, startWeight: 35, cue: 'Slow on the way back.' }),
+        ex('leg-press', 'Leg press', { sets: 4, reps: '10-12', restSec: 120, startWeight: 75, increment: 5, cue: 'Full depth you control. Never lock the knees.' }),
+        ex('db-rdl', 'Dumbbell Romanian deadlift', { sets: 3, reps: '8-10', restSec: 120, startWeight: 10, increment: 2, cue: 'Per dumbbell. Hips back, flat back, feel hamstrings.' }),
+        ex('leg-curl', 'Lying/seated leg curl', { sets: 3, reps: '10-12', restSec: 75, startWeight: 45, cue: 'Slow on the way back.' }),
         ex('leg-extension', 'Leg extension', { sets: 3, reps: '12-15', restSec: 60, startWeight: 35, cue: 'Pause at the top.' }),
         ex('calf-raise', 'Standing calf raise', { sets: 3, reps: '12-15', restSec: 60, startWeight: 40, increment: 5, cue: 'Full stretch at the bottom.' }),
         ex('plank', 'Plank', { kind: 'bodyweight', sets: 3, reps: '30s', restSec: 45, increment: 0, cue: 'Squeeze glutes. Add 5s per week.' }),
@@ -51,9 +51,9 @@ export const ROUTINE = {
         cardio('rower-warm', 'Rower (warm-up)', 5, 'Legs-body-arms. Easy.'),
         cardio('zone2-walk', 'Zone 2 incline walk', 30, 'You can talk, but not sing. HR ~ 120–135.'),
         ex('farmer-carry', 'Farmer carry', { sets: 4, reps: '30m', restSec: 60, startWeight: 20, increment: 2, cue: 'Per hand. Tall, slow, controlled.' }),
-        ex('back-extension', '45° back extension', { kind: 'bodyweight', sets: 3, reps: '12', restSec: 60, increment: 0, cue: 'Glutes do the work.' }),
+        ex('back-extension', '45° back extension', { kind: 'bodyweight', sets: 3, reps: '10', restSec: 60, increment: 0, cue: 'Neutral spine. Stop at a straight line, no arching at the top. Glutes do the work.' }),
         ex('dead-bug', 'Dead bug', { kind: 'bodyweight', sets: 3, reps: '10/side', restSec: 45, increment: 0, cue: 'Low back pressed into the floor.' }),
-        ex('cable-woodchop', 'Cable woodchop', { sets: 3, reps: '12/side', restSec: 45, startWeight: 10, cue: 'Rotate from the hips.' }),
+        ex('cable-woodchop', 'Cable woodchop', { sets: 3, reps: '12/side', restSec: 45, startWeight: 20, cue: 'Rotate from the hips.' }),
         cardio('mobility', 'Mobility flow', 10, 'Hips, T-spine, hamstrings. Breathe.'),
       ],
     },
@@ -61,13 +61,13 @@ export const ROUTINE = {
       id: 'upper-b', name: 'Upper B', focus: 'Pull emphasis', weekday: 'thu',
       exercises: [
         cardio('warm-rower-2', 'Rower (warm-up)', 8, 'Easy, build the last 2 min.'),
-        ex('neutral-pulldown', 'Neutral-grip pulldown', { sets: 4, reps: '8-10', restSec: 120, startWeight: 45, cue: 'Chest up, pull the handle to your upper chest.' }),
-        ex('incline-db-press', 'Incline dumbbell press', { sets: 3, reps: '8-10', restSec: 120, startWeight: 16, increment: 2, cue: 'Per dumbbell. 30° bench.' }),
-        ex('chest-supported-row', 'Chest-supported row', { sets: 3, reps: '10-12', restSec: 90, startWeight: 40, cue: 'No chest lift off the pad.' }),
+        ex('neutral-pulldown', 'Neutral-grip pulldown', { sets: 4, reps: '8-10', restSec: 120, startWeight: 35, cue: 'Chest up, pull the handle to your upper chest.' }),
+        ex('incline-db-press', 'Incline dumbbell press', { sets: 3, reps: '8-10', restSec: 120, startWeight: 12.5, increment: 2, cue: 'Per dumbbell. 30° bench.' }),
+        ex('neutral-cable-row', 'Seated cable row (neutral grip)', { sets: 3, reps: '10-12', restSec: 90, startWeight: 30, cue: 'Chest tall, elbows close. Use straps if your grip gives out first.' }),
         ex('cable-lateral', 'Cable lateral raise', { sets: 3, reps: '12-15', restSec: 60, startWeight: 5, increment: 1.25, cue: 'Lead with the elbow.' }),
         ex('face-pull', 'Face pull', { sets: 3, reps: '15', restSec: 60, startWeight: 20, cue: 'Thumbs back, elbows high. Shoulder health.' }),
-        ex('hammer-curl', 'Hammer curl', { sets: 2, reps: '12', restSec: 60, startWeight: 10, increment: 2, cue: 'Per dumbbell.' }),
-        ex('overhead-triceps', 'Overhead cable triceps extension', { sets: 2, reps: '12', restSec: 60, startWeight: 15, cue: 'Full stretch.' }),
+        ex('hammer-curl', 'Hammer curl', { sets: 2, reps: '12', restSec: 60, startWeight: 6, increment: 2, cue: 'Per dumbbell.' }),
+        ex('overhead-triceps', 'Overhead cable triceps extension', { sets: 2, reps: '12', restSec: 60, startWeight: 20, cue: 'Full stretch.' }),
         cardio('bike-finisher-2', 'Bike steady (finisher)', 12, 'Moderate, constant.'),
       ],
     },
@@ -76,10 +76,10 @@ export const ROUTINE = {
       exercises: [
         cardio('warm-bike-2', 'Stationary bike (warm-up)', 8, 'Easy spin.'),
         ex('goblet-squat', 'Goblet squat to box', { sets: 4, reps: '8-10', restSec: 120, startWeight: 16, increment: 2, cue: 'Sit back to the box, stand tall.' }),
-        ex('hip-thrust', 'Hip thrust (machine or barbell)', { sets: 3, reps: '10-12', restSec: 90, startWeight: 40, increment: 5, cue: 'Chin tucked, 1s lockout.' }),
-        ex('split-squat', 'Supported split squat', { sets: 3, reps: '10/leg', restSec: 75, startWeight: 0, increment: 2, cue: 'Hold a rack for balance. Add dumbbells when easy.' }),
-        ex('seated-leg-curl', 'Seated leg curl', { sets: 3, reps: '12', restSec: 60, startWeight: 35, cue: 'Hips pinned.' }),
-        ex('seated-calf', 'Seated calf raise', { sets: 3, reps: '15', restSec: 45, startWeight: 20, increment: 5, cue: 'Pause at the bottom.' }),
+        ex('hip-thrust', 'Hip thrust (machine or barbell)', { sets: 3, reps: '8-10', restSec: 90, startWeight: 30, increment: 5, cue: '2s pause at the top, chin tucked, shins vertical. Feel glutes, not hamstrings.' }),
+        ex('cable-pull-through', 'Cable pull-through', { sets: 3, reps: '12', restSec: 75, startWeight: 20, cue: 'Hips back, soft knees, squeeze glutes to stand. Low back stays neutral.' }),
+        ex('seated-leg-curl', 'Seated leg curl', { sets: 3, reps: '12', restSec: 60, startWeight: 50, cue: 'Hips pinned.' }),
+        ex('seated-calf', 'Seated calf raise', { sets: 3, reps: '15', restSec: 45, startWeight: 60, increment: 5, cue: 'Pause at the bottom.' }),
         ex('pallof-press', 'Pallof press', { sets: 3, reps: '12/side', restSec: 45, startWeight: 10, cue: 'Anti-rotation. Do not let it twist you.' }),
         cardio('incline-finisher-2', 'Incline walk (finisher)', 12, 'Cool down.'),
       ],
@@ -251,7 +251,7 @@ export const SCHEDULE = [
   item('review', 'Weekly review', '20:30', 20, ['sun'], 0, 'Data → Weekly review. Adjust one thing.', 'routine'),
 ];
 
-export const DATA_VERSION = 5;
+export const DATA_VERSION = 6;
 // Day 1 of the comeback. A fresh install before this date starts here; later installs start the day they're created.
 export const PROGRAM_START = '2026-10-20';
 

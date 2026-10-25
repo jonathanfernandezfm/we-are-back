@@ -265,14 +265,17 @@ export function sessionStats(done) {
 /**
  * Double progression: hit the top of the rep range on every set → add weight.
  * Missed the bottom of the range two sessions in a row → back off 10%.
+ * `startFrom` resets the baseline: sessions before it are ignored, so `startWeight` applies again.
  */
 export function suggestion(data, ex, date) {
-  const hist = exerciseHistory(data, ex, date);
+  const all = exerciseHistory(data, ex, date);
   const { low, high } = parseRepRange(ex.reps);
   if (ex.kind === 'cardio') {
-    const last = hist.at(-1);
+    const last = all.at(-1);
     return { weight: 0, reps: low, note: last ? `Last: ${last.entry.min || ex.durationMin} min` : 'First time — find a pace you can hold.' };
   }
+  const hist = ex.startFrom ? all.filter((h) => h.date >= ex.startFrom) : all;
+  if (!hist.length && all.length) return { weight: ex.startWeight || 0, reps: low || 0, note: 'New working weight: leave 2–3 reps in the tank.', kind: 'new' };
   if (!hist.length) return { weight: ex.startWeight || 0, reps: low || 0, note: 'First session: pick a weight that leaves 2 reps in the tank.', kind: 'new' };
   const last = hist.at(-1);
   const lastWeight = Math.max(...last.done.map((s) => Number(s.w) || 0), 0);

@@ -407,6 +407,10 @@ export default {
         };
         if (ex.kind === 'cardio') { ex.sets = 1; ex.reps = `${ex.durationMin} min`; }
         const i = day.exercises.findIndex((x) => x.id === ex.id);
+        // A changed start weight becomes the new working weight from today; older sessions stop driving suggestions.
+        const prev = day.exercises[i];
+        if (prev && prev.startWeight !== ex.startWeight) ex.startFrom = today();
+        else if (prev?.startFrom) ex.startFrom = prev.startFrom;
         if (i >= 0) day.exercises[i] = ex; else day.exercises.push(ex);
       });
       closeSheet();
