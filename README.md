@@ -1,5 +1,8 @@
 # We Are Back
 
+![Web application](https://img.shields.io/badge/Web_application-1f6feb?style=flat-square)
+![2026](https://img.shields.io/badge/2026-6e7781?style=flat-square)
+
 Phone-first, single-user tracker for training, meal-prep nutrition and daily accountability.
 Zero dependencies: Node ≥ 18 and a folder for data.
 
